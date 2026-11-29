@@ -1,160 +1,25 @@
+BADHASA GLOBAL-VIP
+Play • Learn • Connect
+Guest
+Account
+GLOBAL GAMING PLATFORM
+Welcome to BADHASA GLOBAL-VIP
+Taphadhu, baradhu, qabxii walitti qabadhu. Play games, build your profile and enjoy challenges.
+🎮 Games 50
+👤 Sign up / Login
+50
+Games
+0
+Points
+0
+Best score
+Popular games
+View all
+🌍 Choose language
+Afaan OromooEnglishአማርኛ
+Languages can be expanded as translations are prepared.
+⌂ Home
+🎮 Games
+👤 Profile
+⚙️ Settings
 
--- BADHASA GLOBAL-VIP DATABASE
--- Stage 1: Profiles + 50 Games + Scores
-
-create extension if not exists pgcrypto;
-
--- 1. USER PROFILES
-create table public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade,
-  username text unique not null,
-  display_name text,
-  avatar_url text,
-  preferred_language text default 'om',
-  created_at timestamptz default now()
-);
-
--- 2. GAMES CATALOG
-create table public.games (
-  id uuid primary key default gen_random_uuid(),
-  game_number integer unique not null,
-  slug text unique not null,
-  title text not null,
-  description text,
-  is_active boolean default false,
-  created_at timestamptz default now()
-);
-
--- 3. GAME SCORES
-create table public.game_scores (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid references public.profiles(id) on delete cascade,
-  game_id uuid references public.games(id),
-  score integer not null check (score between 0 and 1000),
-  created_at timestamptz default now()
-);
-
--- 4. USER GAME STATISTICS
-create table public.user_game_stats (
-  user_id uuid references public.profiles(id) on delete cascade,
-  game_id uuid references public.games(id) on delete cascade,
-  total_plays integer default 0,
-  best_score integer default 0,
-  points integer default 0,
-  primary key (user_id, game_id)
-);
-
--- 5. SECURITY
-alter table public.profiles enable row level security;
-alter table public.games enable row level security;
-alter table public.game_scores enable row level security;
-alter table public.user_game_stats enable row level security;
-
--- Profiles: users can see and update their own profile
-create policy "Read own profile"
-on public.profiles for select
-to authenticated
-using (auth.uid() = id);
-
-create policy "Update own profile"
-on public.profiles for update
-to authenticated
-using (auth.uid() = id)
-with check (auth.uid() = id);
-
--- Games: everyone can view the active games
-create policy "Read active games"
-on public.games for select
-to anon, authenticated
-using (is_active = true);
-
--- Scores: users can read their own scores
-create policy "Read own scores"
-on public.game_scores for select
-to authenticated
-using (auth.uid() = user_id);
-
--- Stats: users can read their own statistics
-create policy "Read own stats"
-on public.user_game_stats for select
-to authenticated
-using (auth.uid() = user_id);
-
--- No client-side score, points or wallet manipulation.
--- Trusted server functions will handle score submissions.
-
--- 6. CREATE PROFILE AFTER SIGNUP
-create or replace function public.create_user_profile()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  insert into public.profiles (id, username, display_name)
-  values (
-    new.id,
-    'user_' || replace(new.id::text, '-', ''),
-    coalesce(new.raw_user_meta_data ->> 'display_name', 'New User')
-  );
-  return new;
-end;
-$$;
-
-create trigger on_auth_user_created
-after insert on auth.users
-for each row execute procedure public.create_user_profile();
-
--- 7. ADD 50 GAME CATALOG ENTRIES
-insert into public.games (game_number, slug, title, description)
-values
-(1,'tap-master','Tap Master','Tap arcade challenge'),
-(2,'spin-world','Spin World','Animated spinning game'),
-(3,'puzzle-pro','Puzzle Pro','Puzzle challenge'),
-(4,'speed-racer','Speed Racer','Racing challenge'),
-(5,'memory-match','Memory Match','Memory game'),
-(6,'number-master','Number Master','Number challenge'),
-(7,'color-match','Color Match','Color matching'),
-(8,'word-challenge','Word Challenge','Word game'),
-(9,'maze-runner','Maze Runner','Maze puzzle'),
-(10,'bubble-pop','Bubble Pop','Bubble arcade'),
-(11,'brick-breaker','Brick Breaker','Arcade game'),
-(12,'tile-match','Tile Match','Tile puzzle'),
-(13,'quick-math','Quick Math','Math challenge'),
-(14,'shape-shifter','Shape Shifter','Shape puzzle'),
-(15,'star-catcher','Star Catcher','Catch the stars'),
-(16,'fruit-match','Fruit Match','Fruit puzzle'),
-(17,'chess-mini','Chess Mini','Chess challenge'),
-(18,'checkers-pro','Checkers Pro','Checkers game'),
-(19,'card-memory','Card Memory','Card matching'),
-(20,'logic-master','Logic Master','Logic puzzle'),
-(21,'jump-hero','Jump Hero','Jump arcade'),
-(22,'sky-dash','Sky Dash','Flying challenge'),
-(23,'ocean-quest','Ocean Quest','Ocean adventure'),
-(24,'robot-run','Robot Run','Runner game'),
-(25,'coin-catcher','Coin Catcher','Collect virtual coins'),
-(26,'block-builder','Block Builder','Building puzzle'),
-(27,'word-search','Word Search','Find hidden words'),
-(28,' Sudoku-mini','Sudoku Mini','Number puzzle'),
-(29,'line-connect','Line Connect','Connect the lines'),
-(30,'target-hit','Target Hit','Accuracy challenge'),
-(31,'flappy-bird','Flappy Flight','Flying arcade'),
-(32,'snake-classic','Snake Classic','Classic snake'),
-(33,'pong-arena','Pong Arena','Paddle challenge'),
-(34,'tower-stack','Tower Stack','Stacking challenge'),
-(35,'bridge-builder','Bridge Builder','Building puzzle'),
-(36,'ball-bounce','Ball Bounce','Ball arcade'),
-(37,'rocket-launch','Rocket Launch','Timing challenge'),
-(38,'treasure-hunt','Treasure Hunt','Search adventure'),
-(39,'ice-slide','Ice Slide','Sliding puzzle'),
-(40,'light-switch','Light Switch','Logic challenge'),
-(41,'animal-quiz','Animal Quiz','Knowledge quiz'),
-(42,'world-quiz','World Quiz','World knowledge'),
-(43,'music-quiz','Music Quiz','Music knowledge'),
-(44,'flag-master','Flag Master','Flag quiz'),
-(45,'language-quest','Language Quest','Language challenge'),
-(46,'farm-match','Farm Match','Matching game'),
-(47,'space-dodge','Space Dodge','Arcade challenge'),
-(48,'drift-racer','Drift Racer','Driving challenge'),
-(49,'golden-puzzle','Golden Puzzle','Puzzle challenge'),
-(50,'vip-challenge','VIP Challenge','Final challenge');
