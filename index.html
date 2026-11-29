@@ -421,3 +421,241 @@ function spinWheel(){
 }
 updatePoints();
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BADHASA GLOBAL-VIP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{background:#151515;padding:20px;text-align:center;border-bottom:2px solid #d4af37}
+header h1{color:#e7c65b;margin:0}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#111}
+nav button,.btn{background:#d4af37;color:#111;border:0;padding:12px 16px;border-radius:9px;font-weight:bold}
+main{padding:15px;max-width:850px;margin:auto}
+.card{background:#171717;border:1px solid #80651d;border-radius:14px;padding:17px;margin:14px 0}
+h2{color:#e7c65b}
+.balance{font-size:30px;color:#e7c65b}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.game{background:#222;border:1px solid #555;border-radius:10px;padding:14px;text-align:center}
+.game button{margin-top:8px}
+button{cursor:pointer}
+.hamster{font-size:100px;text-align:center;padding:15px}
+#wheel{font-size:90px;text-align:center;transition:transform 3s}
+.small{font-size:12px;color:#bbb}
+input,select{padding:12px;width:100%;border-radius:8px;margin:7px 0}
+section{display:none}
+section.active{display:block}
+footer{text-align:center;padding:25px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<h1>👑 BADHASA GLOBAL-VIP</h1>
+<p>PLAY • LEARN • CONNECT</p>
+</header>
+
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('games')">Games</button>
+<button onclick="showPage('wallet')">Wallet</button>
+<button onclick="showPage('services')">Services</button>
+<button onclick="showPage('settings')">Settings</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+<div class="card">
+<h2>Welcome to BADHASA GLOBAL-VIP</h2>
+<p>Tap, play and enjoy your platform!</p>
+<button class="btn" onclick="showPage('games')">PLAY GAMES</button>
+</div>
+<div class="card">
+<h2>👛 My Virtual Wallet</h2>
+<div class="balance"><span id="homePoints">0</span> Points</div>
+<p class="small">Virtual points only. They have no cash value.</p>
+</div>
+<div class="card">
+<h2>📢 Advertisement</h2>
+<p>Advertisement space — coming soon.</p>
+</div>
+</section>
+
+<section id="games">
+<div class="card">
+<h2>🎮 GAME CENTER</h2>
+<p>Choose your game.</p>
+<div class="grid" id="gameList"></div>
+</div>
+
+<div class="card">
+<h2>🐹 HAMSTER TAP TAP</h2>
+<div class="hamster" id="hamster">🐹</div>
+<p style="text-align:center">Tap count: <b id="tapCount">0</b></p>
+<p style="text-align:center">Points: <b id="tapPoints">0</b></p>
+<button class="btn" style="width:100%" onclick="tapHamster()">🐹 TAP TAP</button>
+</div>
+
+<div class="card">
+<h2>🎡 BADHASA SPIN</h2>
+<div id="wheel">🎡</div>
+<p id="spinResult" style="text-align:center">Ready to spin?</p>
+<button class="btn" style="width:100%" onclick="spinWheel()">SPIN NOW</button>
+<p class="small">Free virtual game. Points have no cash value.</p>
+</div>
+</section>
+
+<section id="wallet">
+<div class="card">
+<h2>👛 MY VIRTUAL WALLET</h2>
+<div class="balance"><span id="walletPoints">0</span> Points</div>
+<p>Tap Tap and Spin points are for entertainment only.</p>
+<p class="small">No cash withdrawals or cash prizes are available.</p>
+</div>
+</section>
+
+<section id="services">
+<div class="card">
+<h2>📢 Advertising Services</h2>
+<p>Business advertising service — coming soon.</p>
+</div>
+<div class="card">
+<h2>🛍️ Digital Services</h2>
+<p>Digital services — coming soon.</p>
+</div>
+<div class="card">
+<h2>🪙 Virtual Coins</h2>
+<p>Virtual coins feature — coming soon.</p>
+</div>
+</section>
+
+<section id="settings">
+<div class="card">
+<h2>⚙️ SETTINGS</h2>
+<label>Language</label>
+<select id="language">
+<option>English</option>
+<option>Afaan Oromoo</option>
+<option>Amharic</option>
+<option>Arabic</option>
+</select>
+<button class="btn" onclick="alert('Settings saved on this demo.')">SAVE SETTINGS</button>
+</div>
+<div class="card">
+<h2>👤 My Profile</h2>
+<input id="username" placeholder="Enter your username">
+<button class="btn" onclick="saveName()">SAVE NAME</button>
+<p id="profileName"></p>
+</div>
+</section>
+
+</main>
+
+<footer>
+BADHASA GLOBAL-VIP © 2026
+<p>Entertainment platform • Virtual points only</p>
+</footer>
+
+<script>
+let points = Number(localStorage.getItem("bgv_points") || 0);
+let taps = Number(localStorage.getItem("bgv_taps") || 0);
+
+function saveData(){
+ localStorage.setItem("bgv_points",points);
+ localStorage.setItem("bgv_taps",taps);
+ update();
+}
+
+function update(){
+ document.getElementById("homePoints").textContent=points;
+ document.getElementById("walletPoints").textContent=points;
+ document.getElementById("tapPoints").textContent=points;
+ document.getElementById("tapCount").textContent=taps;
+}
+
+function showPage(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo(0,0);
+}
+
+function tapHamster(){
+ taps++;
+ points++;
+ document.getElementById("hamster").style.transform =
+ taps%2 ? "scale(1.15)" : "scale(1)";
+ saveData();
+}
+
+let spinning=false;
+function spinWheel(){
+ if(spinning)return;
+ spinning=true;
+ const wheel=document.getElementById("wheel");
+ wheel.style.transform="rotate(1440deg)";
+ setTimeout(()=>{
+  const rewards=[5,10,15,20,25,30];
+  const reward=rewards[Math.floor(Math.random()*rewards.length)];
+  points+=reward;
+  document.getElementById("spinResult").textContent=
+  "You received "+reward+" virtual points!";
+  wheel.style.transform="rotate(0deg)";
+  saveData();
+  spinning=false;
+ },3000);
+}
+
+function saveName(){
+ const name=document.getElementById("username").value.trim();
+ if(!name)return alert("Enter your username");
+ localStorage.setItem("bgv_name",name);
+ document.getElementById("profileName").textContent="Welcome "+name;
+}
+
+const games=[
+"Tap Challenge","Memory Match","Word Puzzle","Number Puzzle",
+"Quick Math","Color Match","Snake Game","Tic Tac Toe",
+"Rock Paper Scissors","Guess Number","Bubble Pop","Puzzle Master",
+"Typing Challenge","Quiz Game","Chess","Checkers",
+"Sudoku","2048","Car Racing","Space Shooter",
+"Ball Jump","Block Puzzle","Fruit Match","Find Difference",
+"Word Search","Memory Cards","Math Master","Speed Test",
+"Reaction Test","Maze Runner","Color Switch","Flappy Bird",
+"Brick Breaker","Ping Pong","Mini Golf","Basketball",
+"Football Challenge","Bowling","Fishing Game","Dino Run",
+"Treasure Hunt","Jigsaw Puzzle","Pattern Match","Letter Game",
+"Trivia Challenge","Logic Puzzle","Shape Match","Number Match",
+"Tower Stack","Jumping Ball","Tap Speed","Hidden Objects",
+"Word Connect","Classic Snake","Sudoku Pro","Brain Trainer",
+"Daily Quiz","Lucky Wheel","Spin Wheel","Hamster Tap Tap"
+];
+
+const list=document.getElementById("gameList");
+games.forEach((game,index)=>{
+ const div=document.createElement("div");
+ div.className="game";
+ const title=document.createElement("b");
+ title.textContent=(index+1)+". "+game;
+ const status=document.createElement("p");
+ status.className="small";
+ status.textContent=(game==="Hamster Tap Tap"||game==="Spin Wheel")?
+ "Playable below":"Coming soon";
+ div.append(title,status);
+ list.appendChild(div);
+});
+
+const oldName=localStorage.getItem("bgv_name");
+if(oldName){
+ document.getElementById("profileName").textContent="Welcome "+oldName;
+ document.getElementById("username").value=oldName;
+}
+update();
+</script>
+</body>
+</html>
+
+
