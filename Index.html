@@ -21,3 +21,32 @@
   <p>Points: <strong id="virtualPoints">0</strong></p>
   <p class="small">Virtual points have no cash value and cannot be withdrawn.</p>
 </div>
+
+let virtualPoints = 0;
+let tapCount = 0;
+
+function updatePoints(){
+  document.getElementById("virtualPoints").textContent = virtualPoints;
+  document.getElementById("tapPoints").textContent = virtualPoints;
+  document.getElementById("tapCount").textContent = tapCount;
+}
+
+function tapHamster(){
+  tapCount++;
+  virtualPoints++;
+  updatePoints();
+  document.getElementById("hamster").style.transform =
+    tapCount % 2 ? "scale(1.15)" : "scale(1)";
+}
+
+function spinWheel(){
+  const rewards = [5, 10, 15, 20, 25, 30];
+  const reward = rewards[Math.floor(Math.random()*rewards.length)];
+  virtualPoints += reward;
+  document.getElementById("spinResult").textContent =
+    "You won " + reward + " virtual points!";
+  document.getElementById("wheel").style.transform =
+    "rotate(" + (720 + Math.random()*720) + "deg)";
+  updatePoints();
+}
+updatePoints();
