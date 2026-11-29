@@ -3,194 +3,377 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BADHASA GLOBAL-VIP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--bg:#06100a;--panel:#112219;--green:#19df79;--line:#24583a;--white:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:#07100b;color:white;font-family:Arial,sans-serif}
-header{padding:22px;text-align:center;background:#101d14;border-bottom:2px solid #18d66b}
-header h1{color:#20e879;margin:0;font-size:25px}
-header p{color:#aaa}
-main{max-width:430px;margin:30px auto;padding:15px}
-.card{background:#122019;border:1px solid #24583a;border-radius:17px;padding:22px}
-h2{text-align:center;color:#20e879}
-input{width:100%;padding:14px;margin:9px 0;background:#07100b;color:white;border:1px solid #34734c;border-radius:9px;font-size:16px}
-button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:9px;background:#18d66b;color:#06130a;font-weight:bold;font-size:16px}
-button.secondary{background:#263b2d;color:white}
-.switch{text-align:center;color:#20e879;margin-top:18px;cursor:pointer}
-#message{text-align:center;margin-top:15px;overflow-wrap:anywhere}
-#dashboard{display:none}
-.small{text-align:center;color:#aaa;font-size:13px}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:17px;text-align:center;background:#102016;border-bottom:2px solid var(--green)}
+header h1{margin:0;color:var(--green);font-size:25px}
+header p{color:#aaa;margin:8px 0 0}
+button,input,select,textarea{font:inherit}
+button{border:0;border-radius:10px;padding:12px;background:var(--green);color:#06150b;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#07140c;color:white;border:1px solid var(--line);border-radius:9px}
+.page{max-width:950px;margin:auto;padding:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0}
+h2,h3{color:var(--green)}
+.small{color:#aaa;font-size:13px}
+.center{text-align:center}
+.hidden{display:none!important}
+nav{position:sticky;top:0;z-index:5;background:#0d1b12;padding:9px;display:flex;gap:7px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;padding:10px 13px;background:#20372a;color:white}
+nav button.active{background:var(--green);color:#06150b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game{background:#13271a;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
+.game img{width:100%;height:105px;object-fit:cover;display:block}
+.game div{padding:10px}
+.game strong{font-size:14px}
+.game p{font-size:12px;color:#aaa;margin:5px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.stat{background:#1a3323;border-radius:12px;padding:15px;text-align:center;min-width:100px}
+.stat b{display:block;color:var(--green);font-size:22px}
+#message{padding:10px;text-align:center;overflow-wrap:anywhere}
+.post img,.post video{width:100%;max-height:350px;object-fit:contain;background:#000;border-radius:10px}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
 </style>
 </head>
 <body>
 
 <header>
 <h1>BADHASA GLOBAL-VIP</h1>
-<p>Welcome to your global world</p>
+<p id="tagline">Your global world • Play • Learn • Connect</p>
 </header>
 
-<main>
-<div class="card" id="authBox">
-<h2 id="formTitle">CREATE ACCOUNT</h2>
-
-<div id="signupFields">
-<input id="username" placeholder="Create Username" maxlength="25">
+<div id="authPage" class="page">
+ <div class="card">
+  <h2 class="center" id="authTitle">CREATE ACCOUNT</h2>
+  <div id="signupFields">
+   <input id="username" placeholder="Create username" maxlength="25">
+  </div>
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password (8+ characters)">
+  <button style="width:100%" id="authButton" onclick="submitAuth()">CREATE ACCOUNT</button>
+  <p class="center" style="color:var(--green);cursor:pointer" onclick="switchAuth()" id="switchText">Already have an account? Login</p>
+  <div id="message"></div>
+  <p class="small center">Your password is private. Do not share it.</p>
+ </div>
 </div>
 
-<input id="email" type="email" placeholder="Your Email Address">
-<input id="password" type="password" placeholder="Create Password (8+ characters)">
+<div id="app" class="hidden">
+<nav>
+ <button class="active" onclick="showPage('home',this)">Home</button>
+ <button onclick="showPage('games',this)">Games</button>
+ <button onclick="showPage('feed',this)">Videos & Photos</button>
+ <button onclick="showPage('wallet',this)">Wallet</button>
+ <button onclick="showPage('profile',this)">Profile</button>
+ <button onclick="showPage('settings',this)">Settings</button>
+</nav>
 
-<button id="mainButton" onclick="submitForm()">CREATE ACCOUNT</button>
+<main class="page">
+<section id="home" class="section">
+ <div class="card center">
+  <h2>WELCOME TO BADHASA GLOBAL-VIP</h2>
+  <p id="hello">Welcome!</p>
+  <p class="small">Play games, share posts and learn together.</p>
+  <button onclick="showPage('games')">EXPLORE GAMES</button>
+ </div>
+ <div class="row">
+  <div class="stat"><b id="homePoints">0</b><span>Points</span></div>
+  <div class="stat"><b id="homeCoins">0</b><span>Virtual coins</span></div>
+  <div class="stat"><b>60</b><span>Game catalogue</span></div>
+ </div>
+ <div class="card">
+  <h3>Explore BADHASA</h3>
+  <p>Games • Videos • Photos • Profile • Virtual rewards</p>
+ </div>
+</section>
 
-<p class="switch" id="switchText" onclick="switchForm()">
-Already have an account? Login
-</p>
+<section id="games" class="section hidden">
+ <div class="card">
+  <h2>60 GAMES</h2>
+  <input id="gameSearch" placeholder="Search games..." oninput="renderGames()">
+  <p class="small">Choose a game to open its demo challenge. Virtual points have no cash value.</p>
+ </div>
+ <div id="gameGrid" class="grid"></div>
+</section>
 
-<p class="small">Keep your password private. Never share it with anyone.</p>
-<div id="message"></div>
-</div>
+<section id="play" class="section hidden">
+ <div class="card center">
+  <h2 id="gameTitle">Game</h2>
+  <p id="gameDescription">Mini game challenge</p>
+  <div style="font-size:54px;margin:20px" id="gameEmoji">🎮</div>
+  <h3 id="tapCount">0 / 10</h3>
+  <button id="playButton" onclick="playTap()">TAP TO PLAY</button>
+  <p class="small">Complete the demo challenge to earn virtual points.</p>
+  <button class="secondary" style="background:#263c2e;color:white" onclick="showPage('games')">BACK TO GAMES</button>
+ </div>
+</section>
 
-<div class="card" id="dashboard">
-<h2>WELCOME!</h2>
-<p id="welcomeText" style="text-align:center"></p>
-<p class="small">Your account is connected.</p>
-<button class="secondary" onclick="logout()">LOG OUT</button>
-</div>
+<section id="feed" class="section hidden">
+ <div class="card">
+  <h2>VIDEOS & PHOTOS</h2>
+  <p class="small">Choose a photo or video to preview it on this device.</p>
+  <input id="mediaFile" type="file" accept="image/*,video/*">
+  <textarea id="caption" placeholder="Write something..."></textarea>
+  <button onclick="previewPost()">PREVIEW POST</button>
+  <div id="postPreview"></div>
+ </div>
+ <div class="card">
+  <h3>Community</h3>
+  <p class="small">Public sharing and permanent uploads will be added after secure storage is connected.</p>
+ </div>
+</section>
+
+<section id="wallet" class="section hidden">
+ <div class="card center">
+  <h2>MY VIRTUAL WALLET</h2>
+  <div class="row">
+   <div class="stat"><b id="points">0</b>Points</div>
+   <div class="stat"><b id="coins">0</b>Virtual coins</div>
+  </div>
+  <p class="small">These are entertainment points only. They are not money and cannot be withdrawn.</p>
+ </div>
+ <div class="card center">
+  <h2>VIRTUAL SPIN</h2>
+  <div id="wheel" style="font-size:75px">🎡</div>
+  <button onclick="spinWheel()" id="spinButton">SPIN</button>
+  <p id="spinMessage">Spin for a virtual reward.</p>
+ </div>
+</section>
+
+<section id="profile" class="section hidden">
+ <div class="card center">
+  <div style="font-size:65px">👤</div>
+  <h2>MY PROFILE</h2>
+  <h3 id="profileName">User</h3>
+  <p id="profileEmail" class="small"></p>
+  <p>Member of BADHASA GLOBAL-VIP</p>
+  <button onclick="showPage('settings')">PROFILE SETTINGS</button>
+ </div>
+</section>
+
+<section id="settings" class="section hidden">
+ <div class="card">
+  <h2>SETTINGS</h2>
+  <label>Language / Afaan</label>
+  <select id="language" onchange="changeLanguage()">
+   <option value="en">English</option>
+   <option value="om">Afaan Oromoo</option>
+   <option value="am">አማርኛ</option>
+   <option value="ar">العربية</option>
+  </select>
+  <button class="secondary" style="background:#263c2e;color:white;width:100%" onclick="logout()">LOG OUT</button>
+ </div>
+ <div class="card">
+  <h3>Account & Security</h3>
+  <p class="small">Keep your email and password secure. Never share secret API keys.</p>
+ </div>
+</section>
+
 </main>
+</div>
+
+<footer>BADHASA GLOBAL-VIP • Play safely • Virtual rewards only</footer>
 
 <script>
-const SUPABASE_URL = "https://mnmqpmjinjedxnzfzdbw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_1DI06AlmGoq3lxgAk2jeAA_hYaReZeN";
+const SUPABASE_URL="https://mnmqpmjinjedxnzfzdbw.supabase.co";
+const SUPABASE_KEY="sb_publishable_1DI06AlmGoq3lxgAk2jeAA_hYaReZeN";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let loginMode=false;
+let currentUser=null;
+let points=Number(localStorage.getItem("bglobal_points")||0);
+let coins=Number(localStorage.getItem("bglobal_coins")||0);
+let tap=0;
+let spinBusy=false;
 
-let loginMode = false;
+const gameNames=[
+["Tap Challenge","👆"],["Memory Match","🧠"],["Number Puzzle","🔢"],
+["Word Puzzle","🔤"],["Color Match","🎨"],["Quick Math","➗"],
+["Picture Quiz","🖼️"],["Animal Quiz","🐘"],["Geography Quiz","🌍"],
+["Science Quiz","🔬"],["Typing Challenge","⌨️"],["Shape Match","🔷"],
+["Emoji Quiz","😀"],["Flag Quiz","🏳️"],["Music Quiz","🎵"],
+["Fruit Quiz","🍎"],["Space Quiz","🚀"],["History Quiz","📚"],
+["Logic Puzzle","🧩"],["Pattern Match","🔶"],["Brain Trainer","🧠"],
+["Word Search","🔎"],["Spelling Game","✍️"],["Counting Game","🔢"],
+["Color Quiz","🌈"],["Nature Quiz","🌳"],["Ocean Quiz","🌊"],
+["Bird Quiz","🦅"],["Transport Quiz","🚗"],["Food Quiz","🍲"],
+["Capital Quiz","🏙️"],["Shape Puzzle","🔺"],["Letter Match","🔠"],
+["Memory Cards","🃏"],["Speed Tap","⚡"],["Math Master","➕"],
+["Puzzle Box","📦"],["Language Quiz","🗣️"],["World Quiz","🌐"],
+["Technology Quiz","💻"],["Space Match","🪐"],["Animal Match","🦁"],
+["Fruit Match","🍇"],["Daily Quiz","📅"],["Brain Challenge","💡"],
+["Photo Quiz","📷"],["Video Quiz","🎬"],["Word Match","📖"],
+["Number Match","🔢"],["Quick Quiz","❓"],["Trivia Game","🏆"],
+["Memory Test","🧠"],["Find the Pair","🎴"],["True or False","☑️"],
+["Guess the Object","🔍"],["Mini Crossword","📝"],["Sudoku Mini","🔢"],
+["Puzzle Race","🏁"],["Knowledge Game","🎓"],["Final Challenge","🌟"]
+];
 
-function showMessage(text, color="#20e879") {
-  const box = document.getElementById("message");
-  box.style.color = color;
-  box.textContent = text;
+function msg(t,color="#20e879"){
+ const el=document.getElementById("message");
+ el.textContent=t;el.style.color=color;
 }
-
-function switchForm() {
-  loginMode = !loginMode;
-
-  document.getElementById("formTitle").textContent =
-    loginMode ? "LOGIN" : "CREATE ACCOUNT";
-
-  document.getElementById("mainButton").textContent =
-    loginMode ? "LOGIN" : "CREATE ACCOUNT";
-
-  document.getElementById("signupFields").style.display =
-    loginMode ? "none" : "block";
-
-  document.getElementById("switchText").textContent =
-    loginMode
-      ? "Don't have an account? Sign Up"
-      : "Already have an account? Login";
-
-  showMessage("");
+function switchAuth(){
+ loginMode=!loginMode;
+ document.getElementById("authTitle").textContent=loginMode?"LOGIN":"CREATE ACCOUNT";
+ document.getElementById("authButton").textContent=loginMode?"LOGIN":"CREATE ACCOUNT";
+ document.getElementById("signupFields").classList.toggle("hidden",loginMode);
+ document.getElementById("switchText").textContent=loginMode?"Create a new account":"Already have an account? Login";
+ msg("");
 }
-
-async function submitForm() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const username = document.getElementById("username").value.trim();
-  const button = document.getElementById("mainButton");
-
-  if (!email || !password) {
-    showMessage("Please enter your email and password.", "orange");
-    return;
+async function submitAuth(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const username=document.getElementById("username").value.trim();
+ const btn=document.getElementById("authButton");
+ if(!email||!password){msg("Enter your email and password.","orange");return}
+ if(password.length<8){msg("Password must be at least 8 characters.","orange");return}
+ if(!loginMode&&!username){msg("Create a username first.","orange");return}
+ btn.disabled=true;
+ try{
+  if(loginMode){
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   openApp(data.user);
+  }else{
+   const {data,error}=await db.auth.signUp({
+    email,password,options:{data:{username}}
+   });
+   if(error)throw error;
+   if(data.session)openApp(data.user);
+   else msg("Account created/requested. Check your email if confirmation is required.");
   }
-
-  if (password.length < 8) {
-    showMessage("Password must be at least 8 characters.", "orange");
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "PLEASE WAIT...";
-
-  try {
-    if (loginMode) {
-      const { data, error } = await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) throw error;
-
-      showDashboard(data.user);
-    } else {
-      if (!username) {
-        throw new Error("Please create your username.");
-      }
-
-      const { data, error } = await db.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            username: username
-          }
-        }
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        showDashboard(data.user);
-      } else {
-        showMessage(
-          "Account request successful! Check your email if confirmation is required."
-        );
-      }
-    }
-  } catch (error) {
-    showMessage(error.message, "#ff7777");
-  }
-
-  button.disabled = false;
-  button.textContent = loginMode ? "LOGIN" : "CREATE ACCOUNT";
+ }catch(e){msg(e.message,"#ff7777")}
+ btn.disabled=false;
 }
-
-function showDashboard(user) {
-  document.getElementById("authBox").style.display = "none";
-  document.getElementById("dashboard").style.display = "block";
-
-  const name =
-    user.user_metadata?.username || user.email;
-
-  document.getElementById("welcomeText").textContent =
-    "Hello, " + name + "!";
+function openApp(user){
+ currentUser=user;
+ document.getElementById("authPage").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ const name=user.user_metadata?.username||user.email||"Player";
+ document.getElementById("hello").textContent="Hello, "+name+"!";
+ document.getElementById("profileName").textContent=name;
+ document.getElementById("profileEmail").textContent=user.email||"";
+ updateWallet();
+ showPage("home");
 }
-
-async function logout() {
-  await db.auth.signOut();
-  location.reload();
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
 }
-
-async function checkSession() {
-  const { data } = await db.auth.getSession();
-
-  if (data.session) {
-    showDashboard(data.session.user);
-  }
+function showPage(id,btn){
+ document.querySelectorAll(".section").forEach(x=>x.classList.add("hidden"));
+ const page=document.getElementById(id);
+ if(page)page.classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
 }
-
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_IN" && session) {
-    showDashboard(session.user);
-  }
+function renderGames(){
+ const q=(document.getElementById("gameSearch")?.value||"").toLowerCase();
+ const grid=document.getElementById("gameGrid");
+ grid.innerHTML="";
+ gameNames.forEach((g,i)=>{
+  if(!g[0].toLowerCase().includes(q))return;
+  const card=document.createElement("div");
+  card.className="game";
+  const img=document.createElement("img");
+  img.src="https://picsum.photos/seed/bglobal"+(i+1)+"/400/220";
+  img.alt=g[0];
+  const info=document.createElement("div");
+  const title=document.createElement("strong");
+  title.textContent=(i+1)+". "+g[0];
+  const desc=document.createElement("p");
+  desc.textContent="Open mini challenge";
+  info.append(title,desc);card.append(img,info);
+  card.onclick=()=>startGame(i);
+  grid.append(card);
+ });
+}
+function startGame(i){
+ tap=0;
+ document.getElementById("gameTitle").textContent=gameNames[i][0];
+ document.getElementById("gameEmoji").textContent=gameNames[i][1];
+ document.getElementById("gameDescription").textContent="Complete 10 taps in this mini challenge.";
+ document.getElementById("tapCount").textContent="0 / 10";
+ document.getElementById("playButton").textContent="TAP TO PLAY";
+ showPage("play");
+}
+function playTap(){
+ if(tap>=10)return;
+ tap++;
+ document.getElementById("tapCount").textContent=tap+" / 10";
+ if(tap===10){
+  points+=10;
+  localStorage.setItem("bglobal_points",points);
+  updateWallet();
+  document.getElementById("playButton").textContent="COMPLETED";
+  document.getElementById("gameDescription").textContent="Well done! You earned 10 virtual points.";
+ }else{
+  document.getElementById("playButton").textContent="TAP AGAIN";
+ }
+}
+function updateWallet(){
+ ["points","homePoints"].forEach(id=>document.getElementById(id).textContent=points);
+ ["coins","homeCoins"].forEach(id=>document.getElementById(id).textContent=coins);
+}
+function spinWheel(){
+ if(spinBusy)return;
+ spinBusy=true;
+ const btn=document.getElementById("spinButton");
+ btn.disabled=true;
+ const wheel=document.getElementById("wheel");
+ wheel.style.transition="transform 2s ease-out";
+ wheel.style.transform="rotate(1080deg)";
+ setTimeout(()=>{
+  const rewards=[5,10,15,20];
+  const prize=rewards[Math.floor(Math.random()*rewards.length)];
+  points+=prize;
+  localStorage.setItem("bglobal_points",points);
+  updateWallet();
+  document.getElementById("spinMessage").textContent="You received "+prize+" virtual points!";
+  wheel.style.transition="none";
+  wheel.style.transform="rotate(0deg)";
+  btn.disabled=false;spinBusy=false;
+ },2100);
+}
+function previewPost(){
+ const file=document.getElementById("mediaFile").files[0];
+ const caption=document.getElementById("caption").value;
+ const area=document.getElementById("postPreview");
+ area.innerHTML="";
+ if(!file){area.textContent="Choose a photo or video first.";return}
+ const url=URL.createObjectURL(file);
+ const box=document.createElement("div");box.className="card post";
+ const text=document.createElement("p");text.textContent=caption;
+ let media;
+ if(file.type.startsWith("video/")){
+  media=document.createElement("video");media.controls=true;
+ }else{
+  media=document.createElement("img");
+ }
+ media.src=url;box.append(text,media);area.append(box);
+}
+function changeLanguage(){
+ const lang=document.getElementById("language").value;
+ const names={en:"Your global world • Play • Learn • Connect",
+ om:"Addunyaa kee • Taphadhu • Baradhu • Wal qunnami",
+ am:"ዓለምህ • ተጫወት • ተማር • ተገናኝ",
+ ar:"عالمك • العب • تعلم • تواصل"};
+ document.getElementById("tagline").textContent=names[lang];
+}
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN"&&session)openApp(session.user);
 });
-
-checkSession();
+db.auth.getSession().then(({data})=>{
+ if(data.session)openApp(data.session.user);
+});
+renderGames();
+updateWallet();
 </script>
-
 </body>
 </html>
