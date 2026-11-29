@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06110b">
+<title>BADHASA GLOBAL-VIP</title>
+<style>
+:root{--bg:#06110b;--panel:#102019;--panel2:#172b20;--green:#00e676;--green2:#00b85a;--muted:#a8b9ad;--line:#244b35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4fff7;font-family:Arial,Helvetica,sans-serif}
+button,input{font:inherit}button{border:0;border-radius:12px;background:var(--green);color:#03200f;padding:12px 15px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.5}input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#08150d;color:white;margin:7px 0}
+header{position:sticky;top:0;z-index:5;background:#08150df2;border-bottom:1px solid var(--line);padding:13px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:18px;font-weight:900;color:var(--green);letter-spacing:.5px}.points{font-size:13px;background:#163322;padding:9px 12px;border-radius:30px;color:#9dffbf}
+main{max-width:1000px;margin:auto;padding:14px 14px 95px}.screen{display:none}.screen.active{display:block}
+.hero{padding:23px;border-radius:20px;background:linear-gradient(135deg,#123b25,#07130c 75%);border:1px solid #28613d}
+.hero h1{font-size:30px;margin:0 0 8px}.green{color:var(--green)}.muted{color:var(--muted);line-height:1.5}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gamecard{overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:15px;cursor:pointer}
+.gamecard img{display:block;width:100%;height:112px;object-fit:cover;background:#14291c}
+.gameinfo{padding:10px}.gameinfo b{font-size:14px}.tag{font-size:11px;color:#a9ffbf;margin-top:5px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;justify-content:space-around;background:#08150df5;border-top:1px solid var(--line);padding:9px 4px calc(9px + env(safe-area-inset-bottom))}
+.bottom button{background:transparent;color:#d5e6da;padding:8px 10px;font-size:12px}.bottom button.active{color:var(--green)}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.small{font-size:12px;color:var(--muted)}.authbox{max-width:470px;margin:25px auto}
+canvas{width:min(82vw,340px);height:min(82vw,340px);display:block;margin:15px auto;border-radius:50%}
+#wheelPointer{font-size:27px;text-align:center;margin-bottom:-28px;position:relative;z-index:2}
+.gameplay{text-align:center}.gameplay .question{font-size:23px;font-weight:800;margin:20px 0}
+footer{text-align:center;color:#71877a;font-size:12px;padding:20px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gamecard img{height:150px}}
+</style>
+</head>
+<body>
+<header><div class="brand">BADHASA GLOBAL-VIP</div><div class="points">⭐ <span id="pointsTop">0</span> points</div></header>
+<main>
+<section id="auth" class="screen active">
+ <div class="hero"><h1>Welcome to <span class="green">BADHASA GLOBAL-VIP</span></h1><p class="muted">Play • Learn • Connect. Create an account to enter the games.</p></div>
+ <div class="panel authbox">
+  <h2 class="green">Create account</h2>
+  <input id="suName" placeholder="Username" autocomplete="username">
+  <input id="suEmail" type="email" placeholder="Email address" autocomplete="email">
+  <input id="suPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="new-password">
+  <button style="width:100%" onclick="signUp()">Create account</button>
+  <hr style="border-color:#244b35;margin:22px 0">
+  <h2 class="green">Login</h2>
+  <input id="liEmail" type="email" placeholder="Email address" autocomplete="email">
+  <input id="liPass" type="password" placeholder="Password" autocomplete="current-password">
+  <button style="width:100%" onclick="logIn()">Login</button>
+  <p id="authMsg" class="small">Enter your Supabase public key below once to connect account sign-in.</p>
+ </div>
+ <div class="panel">
+  <h3>Connect Supabase</h3>
+  <p class="small">Project URL is already filled. Paste only your Supabase publishable/anon public key. Never paste a service_role or secret key here.</p>
+  <input id="sbUrl" value="https://mnmqpmjinjedxnzfzdbw.supabase.co" placeholder="Supabase project URL">
+  <input id="sbKey" placeholder="Supabase publishable / anon public key">
+  <button onclick="connectSupabase()">Connect account service</button>
+  <p id="sbMsg" class="small"></p>
+ </div>
+</section>
+
+<section id="home" class="screen">
+ <div class="hero"><h1>Play your way.</h1><p class="muted">A mobile gaming community with mini-games, profiles and a virtual points board.</p><button onclick="show('games')">Explore 50 games</button></div>
+ <div class="panel"><h2 class="green">Your account</h2><p id="welcomeName">Player</p><p>Virtual points: <b id="homePoints">0</b></p><p class="small">Points are for fun only. They are not money, have no cash value and cannot be withdrawn.</p></div>
+ <div class="panel"><h2 class="green">Featured</h2><div class="row"><button onclick="show('spin')">Open Spin Wheel</button><button onclick="show('games')">Browse games</button></div></div>
+</section>
+
+<section id="games" class="screen">
+ <h2 class="green">🎮 All 50 Games</h2><p class="muted">Tap a picture to open a mini-game.</p>
+ <div id="gameGrid" class="grid"></div>
+</section>
+
+<section id="spin" class="screen">
+ <div class="panel gameplay"><h2 class="green">🎡 Lucky Spin</h2><p class="muted">Spin for virtual points and fun badges only.</p><div id="wheelPointer">▼</div><canvas id="wheel" width="700" height="700"></canvas><button id="spinBtn" onclick="spinWheel()">SPIN</button><p id="spinMsg" class="muted">One free spin at a time.</p></div>
+</section>
+
+<section id="play" class="screen">
+ <div class="panel gameplay"><button onclick="show('games')">← Back to games</button><h2 id="playTitle" class="green">Game</h2><div id="playArea"></div><p id="playMsg" class="muted"></p></div>
+</section>
+
+<section id="profile" class="screen">
+ <div class="panel"><h2 class="green">👤 Profile</h2><p id="profileName">Player</p><p>Virtual points: <b id="profilePoints">0</b></p><button onclick="logOut()">Logout</button></div>
+ <div class="panel"><h3>Account details</h3><p class="small">Your sign-in is handled by Supabase. Keep your password private.</p></div>
+</section>
+<section id="leaderboard" class="screen">
+ <div class="panel"><h2 class="green">🏆 Leaderboard</h2><p>Your device points: <b id="leaderPoints">0</b></p><p class="small">A global leaderboard needs a secure database table and server-side rules. This starter version does not claim to show other players' scores.</p></div>
+</section>
+<footer>BADHASA GLOBAL-VIP · Free-to-play demo</footer>
+</main>
+<nav class="bottom" id="nav" style="display:none">
+ <button onclick="show('home',this)" class="active">⌂<br>Home</button>
+ <button onclick="show('games',this)">🎮<br>Games</button>
+ <button onclick="show('spin',this)">🎡<br>Spin</button>
+ <button onclick="show('leaderboard',this)">🏆<br>Ranks</button>
+ <button onclick="show('profile',this)">👤<br>Profile</button>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+let sb=null, sessionUser=null, points=Number(localStorage.getItem('bgvip_points')||0);
+const $=id=>document.getElementById(id);
+function setPoints(){['pointsTop','homePoints','profilePoints','leaderPoints'].forEach(id=>$(id).textContent=points);localStorage.setItem('bgvip_points',points)}
+function addPoints(n){points+=n;setPoints()}
+function connectSupabase(){
+ const url=$('sbUrl').value.trim(),key=$('sbKey').value.trim();
+ if(!url||!key){$('sbMsg').textContent='Enter the public key first.';return}
+ if(!window.supabase){$('sbMsg').textContent='Connection library did not load. Check internet and reload.';return}
+ try{sb=window.supabase.createClient(url,key);$('sbMsg').textContent='Supabase client ready. You can create an account or log in.'}
+ catch(e){$('sbMsg').textContent='Connection setup error: '+e.message}
+}
+function ensureClient(){if(!sb)connectSupabase();return sb}
+async function signUp(){
+ const c=ensureClient();if(!c)return;
+ const username=$('suName').value.trim(),email=$('suEmail').value.trim(),password=$('suPass').value;
+ if(!username||!email||password.length<6){$('authMsg').textContent='Enter username, valid email and password of at least 6 characters.';return}
+ const {data,error}=await c.auth.signUp({email,password,options:{data:{username,display_name:username}}});
+ $('authMsg').textContent=error?error.message:'Account request sent. If email confirmation is enabled, check your inbox, confirm the email, then log in.';
+ if(data.user&&!data.session){$('authMsg').textContent+=' Your account may need email confirmation before login.'}
+}
+async function logIn(){
+ const c=ensureClient();if(!c)return;
+ const email=$('liEmail').value.trim(),password=$('liPass').value;
+ const {data,error}=await c.auth.signInWithPassword({email,password});
+ if(error){$('authMsg').textContent=error.message;return}
+ enterApp(data.user);
+}
+function enterApp(user){
+ sessionUser=user;
+ const meta=user.user_metadata||{},name=meta.username||meta.display_name||user.email||'Player';
+ $('welcomeName').textContent='Welcome, '+name;$('profileName').textContent=name;
+ $('auth').classList.remove('active');$('nav').style.display='flex';show('home');setPoints();
+}
+async function logOut(){if(sb)await sb.auth.signOut();sessionUser=null;$('nav').style.display='none';show('auth')}
+function show(id,btn){
+ if(!sessionUser&&id!=='auth'){show('auth');return}
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');
+ document.querySelectorAll('.bottom button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');
+ setPoints();window.scrollTo(0,0)
+}
+const gameNames=[
+'Tap Rush','Memory Match','Quick Math','Color Finder','Word Builder','Number Guess','Emoji Quiz','Reaction Test','Shape Match','True or False',
+'Animal Quiz','Space Quiz','World Quiz','Oromo Words','English Words','Amharic Words','Pattern Finder','Odd One Out','Fast Count','Addition Challenge',
+'Subtraction Challenge','Multiplication','Division','Riddle Time','Flag Quiz','Science Quiz','Nature Quiz','History Quiz','Sports Quiz','Music Quiz',
+'Picture Guess','Letter Mix','Sequence Puzzle','Brain Teaser','Color Memory','Quick Choice','Find the Pair','Typing Sprint','Logic Test','Daily Quiz',
+'Fruit Quiz','Vehicle Quiz','Ocean Quiz','Planet Match','Capital Cities','Geography','Safe Driving Quiz','Math Sprint','Memory Numbers','Final Challenge'
+];
+const gamePics=Array.from({length:50},(_,i)=>`https://picsum.photos/seed/bgvip-game-${i+1}/480/300`);
+gameNames.forEach((name,i)=>{
+ const card=document.createElement('article');card.className='gamecard';
+ const img=document.createElement('img');img.src=gamePics[i];img.alt=name+' game picture';img.loading='lazy';
+ const info=document.createElement('div');info.className='gameinfo';info.innerHTML='<b>'+String(i+1).padStart(2,'0')+'. '+name+'</b><div class="tag">PLAY FREE · VIRTUAL POINTS</div>';
+ card.append(img,info);card.onclick=()=>openGame(i);$('gameGrid').append(card)
+});
+function openGame(i){
+ show('play');$('playTitle').textContent=gameNames[i];$('playMsg').textContent='';
+ const area=$('playArea');area.innerHTML='';
+ const qbank=[
+ ['How many days are in a week?','7'],['What is 8 + 4?','12'],['Which planet do we live on?','earth'],['What is the opposite of hot?','cold'],['How many legs does a spider have?','8'],
+ ['What is 9 - 3?','6'],['Which animal barks?','dog'],['What is 5 × 3?','15'],['What color do blue and yellow make?','green'],['How many months are in a year?','12']
+ ];
+ if(i===0||i===17||i===18||i===37){
+  area.innerHTML='<p class="question">Tap as many times as you can!</p><p id="tapCount" class="question">0</p><button id="tapButton">TAP!</button><button onclick="finishTap()">Finish round</button>';
+  let count=0;$('tapButton').onclick=()=>{$('tapCount').textContent=++count};
+  window.finishTap=()=>{if(count>0){addPoints(Math.min(count,20));$('playMsg').textContent='Great! You earned '+Math.min(count,20)+' virtual points.'}else $('playMsg').textContent='Tap first to play.'};
+ }else{
+  let q=qbank[i%qbank.length],shown=q[0],answer=q[1];
+  area.innerHTML='<p class="question">'+shown+'</p><input id="gameAnswer" placeholder="Your answer"><button id="answerBtn">Check answer</button>';
+  $('answerBtn').onclick=()=>{if($('gameAnswer').value.trim().toLowerCase()===answer){addPoints(5);$('playMsg').textContent='Correct! +5 virtual points.'}else $('playMsg').textContent='Not quite. Try again!'};
+ }
+}
+const rewards=[{label:'+5 POINTS',v:5,c:'#11b85a'},{label:'+10 POINTS',v:10,c:'#146b40'},{label:'+15 POINTS',v:15,c:'#31d17b'},{label:'COIN BADGE',v:0,c:'#956c19'},{label:'+20 POINTS',v:20,c:'#087b50'},{label:'VIP BADGE',v:0,c:'#5c3b9c'},{label:'+3 POINTS',v:3,c:'#2b9e66'},{label:'+8 POINTS',v:8,c:'#165c38'}];
+let wheelAngle=0,spinning=false;
+function drawWheel(){
+ const c=$('wheel'),ctx=c.getContext('2d'),cx=350,cy=350,r=330;ctx.clearRect(0,0,700,700);
+ rewards.forEach((it,i)=>{let a=wheelAngle+i*2*Math.PI/rewards.length, b=a+2*Math.PI/rewards.length;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,b);ctx.closePath();ctx.fillStyle=it.c;ctx.fill();ctx.strokeStyle='#d5ffe1';ctx.lineWidth=4;ctx.stroke();ctx.save();ctx.translate(cx,cy);ctx.rotate(a+Math.PI/rewards.length);ctx.textAlign='right';ctx.fillStyle='white';ctx.font='bold 25px Arial';ctx.fillText(it.label,285,9);ctx.restore()});
+ ctx.beginPath();ctx.arc(cx,cy,48,0,Math.PI*2);ctx.fillStyle='#eaffef';ctx.fill();ctx.fillStyle='#063016';ctx.font='bold 23px Arial';ctx.textAlign='center';ctx.fillText('VIP',cx,cy+8)
+}
+drawWheel();
+function spinWheel(){
+ if(spinning)return;spinning=true;$('spinBtn').disabled=true;$('spinMsg').textContent='Spinning...';
+ const start=wheelAngle,extra=(Math.PI*2)*(5+Math.random()*4),target=start+extra,duration=4200,begin=performance.now();
+ function frame(now){let t=Math.min(1,(now-begin)/duration),ease=1-Math.pow(1-t,4);wheelAngle=start+(target-start)*ease;drawWheel();if(t<1)requestAnimationFrame(frame);else{
+  spinning=false;$('spinBtn').disabled=false;
+  const pointer=(Math.PI*1.5-wheelAngle%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const idx=Math.floor(pointer/(Math.PI*2/rewards.length))%rewards.length,prize=rewards[idx];
+  if(prize.v)addPoints(prize.v);
+  $('spinMsg').textContent=prize.label==='COIN BADGE'?'You earned a virtual Coin badge!':prize.label==='VIP BADGE'?'You earned a virtual VIP badge!':'You won '+prize.label+'!';
+ }}
+ requestAnimationFrame(frame)
+}
+setPoints();
+</script>
+</body>
+</html>
