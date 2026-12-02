@@ -1,634 +1,559 @@
- 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b09">
 <title>BADHASA GLOBAL-VIP</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07110b;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px;background:#102819;border-bottom:2px solid #27d968}
-header h1{color:#35ed7b;margin:0}
-nav{display:flex;gap:7px;padding:10px;overflow:auto;background:#0c1910}
-button{cursor:pointer;border:0;border-radius:10px;padding:12px;background:#1b4329;color:white;font-weight:bold}
+body{margin:0;background:#080b09;color:#fff;font-family:Arial,sans-serif}
+header{background:#111;padding:24px 12px;text-align:center;border-bottom:3px solid #d9b438}
+header h1{color:#edcc60;font-size:25px;margin:8px}
+header p{font-size:15px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#151515;position:sticky;top:0;z-index:5}
+button{border:0;border-radius:12px;padding:13px;background:#d9b438;color:#111;font-weight:bold;cursor:pointer}
 nav button{white-space:nowrap}
-main{max-width:800px;margin:auto;padding:12px}
-.page{display:none}.page.active{display:block}
-.card{background:#102319;border:1px solid #28633d;border-radius:15px;padding:16px;margin:12px 0}
-h2,h3{color:#40e981}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.game{background:#142b1c;border:1px solid #28633d;border-radius:12px;padding:12px;text-align:left}
-.game button{width:100%;margin-top:8px;background:#25bd60;color:#041509}
-.big{font-size:28px;color:#42ef82;font-weight:bold}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:900px;margin:auto;padding:14px}
+.page{display:none}
+.page.active{display:block}
+.card{background:#151a17;border:1px solid #755c1b;border-radius:20px;padding:20px;margin:14px 0}
+h2,h3{color:#edcc60}
 .center{text-align:center}
-.playbtn{width:100%;background:#25d366;color:#06150a;font-size:18px;margin-top:10px}
-#challenge{font-size:24px;text-align:center;padding:18px;min-height:70px}
-#gameControls button{margin:5px}
-input{width:100%;padding:13px;border-radius:9px;border:1px solid #39724b;background:#07170d;color:white;margin:7px 0}
-.muted{color:#a6b9aa;font-size:13px}
-.hidden{display:none}
-footer{text-align:center;padding:25px;color:#9aab9e}
+.big{font-size:38px;font-weight:bold;color:#edcc60}
+.muted{color:#aaa;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game{background:#202722;border:1px solid #465047;border-radius:13px;padding:12px}
+.game button{width:100%;margin-top:8px}
+.full{width:100%;margin-top:9px}
+input,select{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:1px solid #aaa;font-size:16px}
+#challenge{font-size:27px;text-align:center;padding:22px;min-height:80px}
+#hamster{font-size:100px;text-align:center;padding:12px;cursor:pointer}
+#spinWheel{font-size:70px;text-align:center;padding:15px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#101510;padding:14px;border-radius:12px;text-align:center}
+.stat strong{display:block;color:#edcc60;font-size:24px}
+.method{padding:14px;background:#202722;border:1px solid #465047;border-radius:12px;margin:9px 0}
+.notice{background:#292416;padding:13px;border-radius:10px;color:#f2d77e;font-size:13px}
+footer{text-align:center;color:#999;padding:25px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>👑 BADHASA GLOBAL-VIP</h1>
 <p>PLAY • LEARN • CONNECT</p>
+<div id="connection">Website mode</div>
 </header>
 
 <nav>
 <button onclick="showPage('home')">🏠 Home</button>
 <button onclick="showPage('games')">🎮 Games</button>
 <button onclick="showPage('profile')">👤 Profile</button>
+<button onclick="showPage('wallet')">💰 Balance</button>
+<button onclick="showPage('withdrawal')">🏦 Withdrawal</button>
+<button onclick="showPage('settings')">⚙️ Settings</button>
 </nav>
 
 <main>
+
+<!-- HOME -->
 <section id="home" class="page active">
 <div class="card center">
 <h2>Welcome to BADHASA GLOBAL-VIP</h2>
 <p>Choose a game and enjoy playing!</p>
-<button class="playbtn" onclick="showPage('games')">START PLAYING</button>
+<button class="full" onclick="showPage('games')">START PLAYING 🎮</button>
 </div>
+
+<div class="card">
+<h2 class="center">Your Statistics</h2>
+<div class="statgrid">
+<div class="stat"><strong id="homePoints">0</strong>Virtual points</div>
+<div class="stat"><strong id="homeTaps">0</strong>Total taps</div>
+<div class="stat"><strong id="homePlayed">0</strong>Games played</div>
+<div class="stat"><strong id="homeBest">0</strong>Best score</div>
+</div>
+</div>
+
 <div class="card center">
-<h3>Your Statistics</h3>
-<div class="big" id="homePoints">0</div>
-<p>Virtual points</p>
-<p>Total taps: <b id="homeTaps">0</b></p>
-<p>Games played: <b id="homePlayed">0</b></p>
+<h3>🐹 Hamster Tap Tap</h3>
+<div id="homeHamster" style="font-size:65px">🐹</div>
+<button class="full" onclick="startGame(0)">PLAY HAMSTER</button>
 </div>
 </section>
 
+<!-- GAMES -->
 <section id="games" class="page">
 <div class="card">
 <h2>🎮 GAME CENTER — 60 GAMES</h2>
-<input id="search" placeholder="Search games..." oninput="renderGames()">
-<div class="grid" id="gameList"></div>
-</div>
-<div class="card" id="gameArea">
-<h2 id="gameTitle">Choose a game</h2>
-<div class="center">
-<p class="muted" id="gameInfo">Select a game above to begin.</p>
-<div class="big" id="currentScore">0</div>
-<p>Current score</p>
-<p>Best score: <b id="bestScore">0</b></p>
-<p>Level: <b id="gameLevel">1</b></p>
-</div>
-<div id="challenge">🎮</div>
-<div id="gameControls"></div>
-<div id="feedback" class="center"></div>
-</div>
-</section>
-
-<section id="profile" class="page">
-<div class="card">
-<h2>👤 My Profile</h2>
-<input id="username" placeholder="Enter your player name">
-<button onclick="saveName()">SAVE NAME</button>
-<p id="profileMessage"></p>
-<p>Name: <b id="showName">Guest Player</b></p>
-<p>Virtual points: <b id="profilePoints">0</b></p>
-<p>Games played: <b id="profilePlayed">0</b></p>
-</div>
-<div class="card">
-<h3>About points</h3>
-<p class="muted">Game points are virtual entertainment scores. They have no cash value and cannot be withdrawn.</p>
-</div>
-</section>
-</main>
-
-<footer>BADHASA GLOBAL-VIP © 2026</footer>
-
-<script>
-const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();}
-
-const names=[
-"Hamster Tap Tap","Math Challenge","Number Guess","Word Master","Memory Match",
-"Color Challenge","Fast Reaction","Tap Rush","Quick Count","Brain Test",
-"Emoji Match","Shape Match","Odd One Out","Letter Finder","Number Memory",
-"Color Memory","Speed Click","Simple Quiz","Word Scramble","Math Sprint",
-"Animal Quiz","Fruit Match","Pattern Master","Logic Puzzle","Quick Addition",
-"Quick Subtraction","Multiplication","Division Challenge","Higher Number","Lower Number",
-"Tap the Circle","Target Tap","Sequence Memory","Missing Number","Find the Word",
-"Alphabet Race","True or False","Fast Choice","Count Objects","Shape Finder",
-"Emoji Quiz","Memory Numbers","Color Picker","Word Finder","Quick Logic",
-"Number Order","Tap Challenge","Brain Speed","Math Memory","Symbol Match",
-"Quick Compare","Letter Memory","Animal Memory","Fruit Quiz","Puzzle Time",
-"Reaction Test","Fast Fingers","Number Puzzle","Word Puzzle","VIP Challenge"
-];
-
-const types=["tap","math","guess","word","memory","color"];
-let data=JSON.parse(localStorage.getItem("bgv60")||"{}");
-let player=localStorage.getItem("bgv_name")||"Guest Player";
-let current=null,score=0,answer=null,locked=false,round=0;
-
-function save(){localStorage.setItem("bgv60",JSON.stringify(data));}
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- updateStats();
-}
-function renderGames(){
- const list=document.getElementById("gameList");
- const q=document.getElementById("search").value.toLowerCase();
- list.innerHTML="";
- names.forEach((name,i)=>{
-  if(!name.toLowerCase().includes(q))return;
-  const d=data[i]||{best:0,plays:0};
-  const item=document.createElement("div");
-  item.className="game";
-  const title=document.createElement("b");
-  title.textContent=(i+1)+". "+name;
-  const detail=document.createElement("p");
-  detail.className="muted";
-  detail.textContent="Best: "+d.best+" • Played: "+d.plays;
-  const btn=document.createElement("button");
-  btn.textContent="PLAY";
-  btn.onclick=()=>startGame(i);
-  item.append(title,detail,btn);
-  list.appendChild(item);
- });
-}
-function startGame(i){
- current=i;score=0;round=0;locked=false;
- if(!data[i])data[i]={best:0,plays:0};
- data[i].plays++;save();
- document.getElementById("gameTitle").textContent=names[i];
- document.getElementById("gameInfo").textContent="Play and collect virtual points!";
- document.getElementById("feedback").textContent="";
- updateGameStats();
- newRound();
- document.getElementById("gameArea").scrollIntoView({behavior:"smooth"});
-}
-function updateGameStats(){
- document.getElementById("currentScore").textContent=score;
- document.getElementById("bestScore").textContent=data[current]?.best||0;
- document.getElementById("gameLevel").textContent=Math.floor(score/10)+1;
-}
-function addPoint(n=1){
- score+=n;
- if(score>(data[current].best||0))data[current].best=score;
- save();updateGameStats();updateStats();
-}
-function controls(html){
- document.getElementById("gameControls").innerHTML=html;
-}
-function newRound(){
- if(current===null)return;
- locked=false;round++;
- const type=types[current%types.length];
- const challenge=document.getElementById("challenge");
- const c=document.getElementById("gameControls");
- if(type==="tap"){
-  challenge.textContent=current===0?"🐹": "👆";
-  controls('<button class="playbtn" onclick="tapPoint()">TAP!</button>');
-  document.getElementById("gameInfo").textContent="Tap the button to score points.";
- }
- if(type==="math"){
-  let a=Math.floor(Math.random()*20)+1,b=Math.floor(Math.random()*20)+1;
-  answer=a+b;challenge.textContent=a+" + "+b+" = ?";
-  controls('<input id="answerInput" type="number" placeholder="Your answer"><button onclick="checkAnswer()">CHECK</button>');
- }
- if(type==="guess"){
-  answer=Math.floor(Math.random()*10)+1;
-  challenge.textContent="Guess a number from 1 to 10";
-  controls('<input id="answerInput" type="number" min="1" max="10" placeholder="Your guess"><button onclick="checkAnswer()">GUESS</button>');
- }
- if(type==="word"){
-  const words=["APPLE","TIGER","HOUSE","GREEN","BRAIN","MUSIC"];
-  answer=words[Math.floor(Math.random()*words.length)];
-  challenge.textContent="Find this word: "+answer.split("").sort(()=>Math.random()-.5).join(" ");
-  controls('<input id="answerInput" placeholder="Type the word"><button onclick="checkAnswer()">CHECK</button>');
- }
- if(type==="memory"){
-  answer=String(Math.floor(Math.random()*900)+100);
-  challenge.textContent=answer;
-  controls('<button onclick="hideMemory()">I MEMORIZED IT</button><div id="memoryInput"></div>');
- }
- if(type==="color"){
-  const colors=["RED","BLUE","GREEN","YELLOW"];
-  answer=colors[Math.floor(Math.random()*colors.length)];
-  challenge.textContent="Choose the color: "+answer;
-  controls(colors.map(x=>'<button onclick="colorAnswer(\''+x+'\')">'+x+'</button>').join(""));
- }
-}
-function tapPoint(){addPoint();document.getElementById("feedback").textContent="Great! +1";if(score%10===0)newRound();}
-function checkAnswer(){
- if(locked)return;
- const v=document.getElementById("answerInput")?.value.trim().toUpperCase();
- if(!v)return;
- locked=true;
- if(v===String(answer)){
-  addPoint(3);document.getElementById("feedback").textContent="Correct! +3 points";
- }else{
-  document.getElementById("feedback").textContent="Not correct. The answer was "+answer;
- }
- controls('<button onclick="newRound()">NEXT ROUND</button>');
-}
-function colorAnswer(v){
- if(locked)return;locked=true;
- if(v===answer){addPoint(2);document.getElementById("feedback").textContent="Correct! +2";}
- else document.getElementById("feedback").textContent="Try the next round!";
- controls('<button onclick="newRound()">NEXT ROUND</button>');
-}
-function hideMemory(){
- const v=answer;
- document.getElementById("challenge").textContent="What number did you see?";
- controls('<input id="answerInput" type="number" placeholder="Your answer"><button onclick="checkAnswer()">CHECK</button>');
-}
-function updateStats(){
- let points=0,taps=0,played=0;
- Object.values(data).forEach(d=>{points+=d.best||0;played+=d.plays||0;});
- taps=data[0]?.best||0;
- document.getElementById("homePoints").textContent=points;
- document.getElementById("homeTaps").textContent=taps;
- document.getElementById("homePlayed").textContent=played;
- document.getElementById("profilePoints").textContent=points;
- document.getElementById("profilePlayed").textContent=played;
- document.getElementById("showName").textContent=player;
-}
-function saveName(){
- const n=document.getElementById("username").value.trim();
- if(!n)return;
- player=n;localStorage.setItem("bgv_name",n);
- document.getElementById("profileMessage").textContent="Name saved!";
- updateStats();
-}
-document.getElementById("username").value=player;
-renderGames();updateStats();
-if(tg?.initDataUnsafe?.user){
- const u=tg.initDataUnsafe.user;
- player=[u.first_name,u.last_name].filter(Boolean).join(" ")||player;
- document.getElementById("showName").textContent=player;
-}
-</script>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BADHASA GLOBAL-VIP</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#080b09;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px 12px;text-align:center;background:#111;border-bottom:2px solid #d5ad36}
-header h1{color:#e7c65b;margin:0;font-size:23px}
-nav{display:flex;gap:7px;overflow-x:auto;padding:12px;background:#151515}
-button{cursor:pointer;border:0;border-radius:9px;padding:12px;background:#d6ae3b;color:#111;font-weight:bold}
-nav button{white-space:nowrap}
-main{max-width:900px;margin:auto;padding:13px}
-.page{display:none}.page.active{display:block}
-.card{background:#151a17;border:1px solid #655222;border-radius:13px;padding:16px;margin:12px 0}
-h2,h3{color:#e7c65b}
-.gold{color:#e7c65b}
-.muted{color:#aaa;font-size:13px}
-.big{font-size:32px;color:#e7c65b;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.game{background:#202722;border:1px solid #465047;border-radius:10px;padding:12px;text-align:center}
-.game button{width:100%;margin-top:8px}
-input,select{width:100%;padding:12px;margin:7px 0;border:1px solid #777;border-radius:8px;background:#eee;color:#111}
-.full{width:100%;margin-top:8px}
-#tapAnimal{font-size:100px;text-align:center;padding:15px}
-#spinWheel{font-size:80px;text-align:center;transition:transform 2s}
-#challenge{font-size:23px;text-align:center;padding:18px;color:#fff}
-#feedback{text-align:center;min-height:25px;color:#e7c65b}
-.payment{padding:12px;background:#202722;border-radius:9px;margin:7px 0}
-footer{text-align:center;padding:25px;color:#999}
-@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
-</style>
-</head>
-<body>
-
-<header>
-<h1>👑 BADHASA GLOBAL-VIP</h1>
-<p>PLAY • LEARN • CONNECT</p>
-</header>
-
-<nav>
-<button onclick="page('home')">🏠 Home</button>
-<button onclick="page('games')">🎮 Games</button>
-<button onclick="page('profile')">👤 Profile</button>
-<button onclick="page('wallet')">👛 Wallet</button>
-<button onclick="page('settings')">⚙️ Settings</button>
-</nav>
-
-<main>
-
-<section id="home" class="page active">
-<div class="card">
-<h2>Welcome to BADHASA GLOBAL-VIP</h2>
-<p>Play games, improve your skills and enjoy!</p>
-<button class="full" onclick="page('games')">START PLAYING</button>
-</div>
-<div class="card">
-<h3>My Game Statistics</h3>
-<div class="big" id="homePoints">0</div>
-<p class="muted">Virtual points</p>
-<p>Total taps: <b id="homeTaps">0</b></p>
-<p>Games played: <b id="homePlayed">0</b></p>
-</div>
-<div class="card">
-<h3>📢 Advertisement</h3>
-<p>Advertisement space — coming soon.</p>
-</div>
-</section>
-
-<section id="games" class="page">
-<div class="card">
-<h2>🎮 GAME CENTER — 60 GAMES</h2>
-<p class="muted">Select any game to play.</p>
+<p class="muted">Choose a game to start playing.</p>
 <input id="searchGame" placeholder="Search games..." oninput="renderGames()">
 <div class="grid" id="gameList"></div>
 </div>
 
 <div class="card" id="gameArea">
 <h2 id="gameTitle">Choose a game</h2>
-<div id="challenge">Your game will appear here.</div>
+<p id="gameInfo" class="muted">Your selected game will appear here.</p>
+
+<div class="statgrid">
+<div class="stat"><strong id="currentScore">0</strong>Score</div>
+<div class="stat"><strong id="bestScore">0</strong>Best Score</div>
+<div class="stat"><strong id="gameLevel">1</strong>Level</div>
+<div class="stat"><strong id="gamePlays">0</strong>Plays</div>
+</div>
+
+<div id="challenge">🎮</div>
 <div id="gameControls"></div>
-<div id="feedback"></div>
-<p class="muted">Game score: <b id="currentScore">0</b></p>
-<button class="full" onclick="newChallenge()">NEW ROUND</button>
+<div id="feedback" class="center"></div>
+<button class="full" onclick="newRound()">NEXT ROUND</button>
 </div>
 
-<div class="card">
+<div class="card center">
 <h2>🐹 HAMSTER TAP TAP</h2>
-<div id="tapAnimal">🐹</div>
-<p style="text-align:center">Tap count: <b id="tapCount">0</b></p>
-<p style="text-align:center">Tap score: <b id="tapScore">0</b></p>
-<button class="full" onclick="tapHamster()">🐹 TAP TAP</button>
-<p class="muted">Tap count can grow beyond 10,000,000 through your own taps. It is not a cash reward.</p>
+<div id="hamster" onclick="tapHamster()">🐹</div>
+<p>Tap count: <b id="tapCount">0</b></p>
+<p>Tap score: <b id="tapScore">0</b></p>
+<button class="full" onclick="tapHamster()">TAP TO PLAY</button>
 </div>
 
-<div class="card">
+<div class="card center">
 <h2>🎡 VIRTUAL SPIN</h2>
 <div id="spinWheel">🎡</div>
-<p id="spinMessage" style="text-align:center">Free virtual spin</p>
+<p id="spinMessage">Virtual points only</p>
 <button class="full" onclick="spin()">SPIN</button>
-<p class="muted">Virtual points only. No cash prizes.</p>
 </div>
 </section>
 
+<!-- PROFILE -->
 <section id="profile" class="page">
 <div class="card">
 <h2>👤 MY PROFILE</h2>
-<label>Username</label>
-<input id="username" placeholder="Your username">
-<button class="full" onclick="saveProfile()">SAVE PROFILE</button>
-<p id="profileMessage" class="gold"></p>
+<input id="username" placeholder="Enter your username">
+<button onclick="saveName()">SAVE NAME</button>
+<p id="profileMessage"></p>
+<p>Player: <b id="showName">Guest Player</b></p>
+<p>Virtual points: <b id="profilePoints">0</b></p>
+<p>Games played: <b id="profilePlayed">0</b></p>
+<p>Telegram: <b id="telegramName">Not connected</b></p>
 </div>
+
 <div class="card">
-<h2>🏦 PAYMENT METHODS</h2>
-<p class="muted">These are payment options for future approved services. They are not connected yet.</p>
-<div class="payment">🇪🇹 E-Birr</div>
-<div class="payment">🇪🇹 Telebirr</div>
-<div class="payment">🏦 Awash Bank</div>
-<div class="payment">💳 Visa Card</div>
-<div class="payment">💳 Mastercard</div>
-<div class="payment">🌍 International Bank Transfer</div>
-<p class="muted">Never enter your PIN, password, OTP or full card details here. Real payments require an approved payment provider.</p>
+<h3>🏆 My Game Records</h3>
+<div id="records"></div>
 </div>
 </section>
 
+<!-- WALLET -->
 <section id="wallet" class="page">
+<div class="card center">
+<h2>💰 MY BALANCE</h2>
+<div class="big" id="walletBalance">0</div>
+<p>Virtual game points</p>
+<p class="muted">These points have no cash value.</p>
+</div>
+
 <div class="card">
-<h2>👛 VIRTUAL WALLET</h2>
-<div class="big" id="walletPoints">0</div>
-<p>Virtual points</p>
-<p>Total taps: <b id="walletTaps">0</b></p>
-<p>Games played: <b id="walletPlayed">0</b></p>
-<p class="muted">Points are for entertainment and have no cash value. They cannot be withdrawn or exchanged for money.</p>
+<h2>🇪🇹 Payment Methods</h2>
+<div class="method">📱 E-Birr <span class="muted">— Not connected</span></div>
+<div class="method">📱 Telebirr <span class="muted">— Not connected</span></div>
+<div class="method">🏦 Awash Bank Ethiopia <span class="muted">— Not connected</span></div>
+<div class="method">💳 Visa / Mastercard <span class="muted">— Not connected</span></div>
+<p class="notice">Payment methods are displayed for future planning. No payment is currently processed.</p>
 </div>
 </section>
 
+<!-- WITHDRAWAL -->
+<section id="withdrawal" class="page">
+<div class="card center">
+<h2>🏦 WITHDRAWAL</h2>
+<p>Current virtual balance</p>
+<div class="big" id="withdrawBalance">0</div>
+<button class="full" disabled>WITHDRAWAL NOT AVAILABLE</button>
+<p class="notice">Virtual points cannot be exchanged for money or withdrawn. Real payment services require approved providers and secure payment infrastructure.</p>
+</div>
+</section>
+
+<!-- SETTINGS -->
 <section id="settings" class="page">
 <div class="card">
 <h2>⚙️ SETTINGS</h2>
-<label>Language</label>
-<select id="language">
-<option>English</option>
-<option>Afaan Oromoo</option>
-<option>Amharic</option>
-<option>Arabic</option>
+<p>Player: <b id="settingsName">Guest Player</b></p>
+<h3>Language</h3>
+<select id="language" onchange="saveLanguage()">
+<option value="en">English</option>
+<option value="om">Afaan Oromoo</option>
+<option value="am">አማርኛ</option>
 </select>
-<button class="full" onclick="saveLanguage()">SAVE LANGUAGE</button>
+<p id="languageMessage" class="muted"></p>
 </div>
+
 <div class="card">
-<h2>My Account</h2>
-<button class="full" onclick="resetDemo()">RESET LOCAL DEMO DATA</button>
-<p class="muted">This removes game scores and profile data saved in this browser.</p>
+<h3>About BADHASA GLOBAL-VIP</h3>
+<p>Play, learn and connect.</p>
+<p class="muted">Version 4.0</p>
+</div>
+
+<div class="card">
+<h3>Reset local game data</h3>
+<p class="muted">This will erase scores saved on this device.</p>
+<button onclick="resetData()">RESET MY GAME DATA</button>
 </div>
 </section>
 
 </main>
+
 <footer>BADHASA GLOBAL-VIP © 2026</footer>
 
 <script>
+/* TELEGRAM */
+const tg=window.Telegram?.WebApp;
+let telegramUser=null;
+
+if(tg){
+ tg.ready();
+ tg.expand();
+ telegramUser=tg.initDataUnsafe?.user||null;
+ if(telegramUser){
+  document.getElementById("connection").textContent="Telegram Mini App";
+  document.getElementById("telegramName").textContent=
+   telegramUser.first_name||"Telegram Player";
+ }
+}
+
+/* GAME NAMES */
 const games=[
-"Tap Challenge","Memory Match","Word Puzzle","Number Puzzle",
-"Quick Math","Color Match","Snake Game","Tic Tac Toe",
-"Rock Paper Scissors","Guess Number","Bubble Pop","Puzzle Master",
-"Typing Challenge","Quiz Game","Chess","Checkers",
-"Sudoku","2048","Car Racing","Space Shooter",
-"Ball Jump","Block Puzzle","Fruit Match","Find Difference",
-"Word Search","Memory Cards","Math Master","Speed Test",
-"Reaction Test","Maze Runner","Color Switch","Flappy Bird",
-"Brick Breaker","Ping Pong","Mini Golf","Basketball",
-"Football Challenge","Bowling","Fishing Game","Dino Run",
-"Treasure Hunt","Jigsaw Puzzle","Pattern Match","Letter Game",
-"Trivia Challenge","Logic Puzzle","Shape Match","Number Match",
-"Tower Stack","Jumping Ball","Tap Speed","Hidden Objects",
-"Word Connect","Classic Snake","Sudoku Pro","Brain Trainer",
-"Daily Quiz","Lucky Wheel","Spin Wheel","Hamster Tap Tap"
+"Hamster Tap Tap","Math Challenge","Number Guess","Word Master",
+"Memory Match","Color Challenge","Fast Reaction","Tap Rush",
+"Quick Count","Brain Test","Emoji Match","Shape Match",
+"Odd One Out","Letter Finder","Number Memory","Color Memory",
+"Speed Click","Simple Quiz","Word Scramble","Math Sprint",
+"Animal Quiz","Fruit Match","Pattern Master","Logic Puzzle",
+"Quick Addition","Quick Subtraction","Multiplication",
+"Division Challenge","Higher Number","Lower Number",
+"Tap the Circle","Target Tap","Sequence Memory","Missing Number",
+"Find the Word","Alphabet Race","True or False","Fast Choice",
+"Count Objects","Shape Finder","Emoji Quiz","Memory Numbers",
+"Color Picker","Word Finder","Quick Logic","Number Order",
+"Tap Challenge","Brain Speed","Math Memory","Symbol Match",
+"Quick Compare","Letter Memory","Animal Memory","Fruit Quiz",
+"Puzzle Time","Reaction Test","Fast Fingers","Number Puzzle",
+"Word Puzzle","VIP Challenge"
 ];
 
-let data=JSON.parse(localStorage.getItem("bgv_v3")||"{}");
-data.points=data.points||0;
-data.taps=data.taps||0;
-data.played=data.played||0;
-data.scores=data.scores||{};
-let activeGame=-1,score=0,answer="",mode="";
+const types=["tap","math","guess","word","memory","color","quiz"];
+let records=JSON.parse(localStorage.getItem("bgv_records")||"{}");
+let totals=JSON.parse(localStorage.getItem("bgv_totals")||'{"points":0,"taps":0,"played":0}');
+let player=localStorage.getItem("bgv_name")||"Guest Player";
+let current=null;
+let score=0;
+let answer=null;
+let locked=false;
+let round=0;
+let spinning=false;
 
-function save(){
- localStorage.setItem("bgv_v3",JSON.stringify(data));
+/* NAVIGATION */
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
  updateStats();
 }
-function updateStats(){
- ["homePoints","walletPoints"].forEach(id=>document.getElementById(id).textContent=data.points);
- ["homeTaps","tapCount","walletTaps"].forEach(id=>document.getElementById(id).textContent=data.taps);
- ["homePlayed","walletPlayed"].forEach(id=>document.getElementById(id).textContent=data.played);
- document.getElementById("tapScore").textContent=data.taps;
+
+/* SAVE DATA */
+function saveData(){
+ localStorage.setItem("bgv_records",JSON.stringify(records));
+ localStorage.setItem("bgv_totals",JSON.stringify(totals));
 }
-function page(id){
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- window.scrollTo(0,0);
-}
+
 function renderGames(){
- let q=document.getElementById("searchGame").value.toLowerCase();
- let list=document.getElementById("gameList");
+ const list=document.getElementById("gameList");
+ const query=document.getElementById("searchGame").value.toLowerCase();
  list.innerHTML="";
- games.forEach((g,i)=>{
-  if(!g.toLowerCase().includes(q))return;
-  let box=document.createElement("div");
+
+ games.forEach((name,i)=>{
+  if(!name.toLowerCase().includes(query))return;
+  const d=records[i]||{best:0,plays:0};
+  const box=document.createElement("div");
   box.className="game";
-  let name=document.createElement("b");
-  name.textContent=(i+1)+". "+g;
-  let best=document.createElement("p");
-  best.className="muted";
-  best.textContent="Best score: "+(data.scores[i]||0);
-  let btn=document.createElement("button");
+
+  const title=document.createElement("b");
+  title.textContent=(i+1)+". "+name;
+
+  const info=document.createElement("p");
+  info.className="muted";
+  info.textContent="Best: "+d.best+" | Plays: "+d.plays;
+
+  const btn=document.createElement("button");
   btn.textContent="PLAY";
   btn.onclick=()=>startGame(i);
-  box.append(name,best,btn);
+
+  box.append(title,info,btn);
   list.appendChild(box);
  });
 }
+
+/* START GAME */
 function startGame(i){
- activeGame=i;score=0;
- data.played++;save();
+ current=i;
+ score=0;
+ round=0;
+ locked=false;
+
+ if(!records[i])records[i]={best:0,plays:0};
+ records[i].plays++;
+ totals.played++;
+ saveData();
+
  document.getElementById("gameTitle").textContent=games[i];
- document.getElementById("currentScore").textContent="0";
  document.getElementById("feedback").textContent="";
- newChallenge();
+ updateGameStats();
+ newRound();
+
  document.getElementById("gameArea").scrollIntoView({behavior:"smooth"});
 }
-function control(html){
+
+/* SCORE */
+function addScore(n){
+ score+=n;
+ totals.points+=n;
+
+ if(score>records[current].best){
+  records[current].best=score;
+ }
+ saveData();
+ updateGameStats();
+ updateStats();
+}
+
+function updateGameStats(){
+ if(current===null)return;
+ document.getElementById("currentScore").textContent=score;
+ document.getElementById("bestScore").textContent=records[current].best;
+ document.getElementById("gameLevel").textContent=Math.floor(score/10)+1;
+ document.getElementById("gamePlays").textContent=records[current].plays;
+}
+
+/* GAME ROUNDS */
+function newRound(){
+ if(current===null)return;
+
+ locked=false;
+ round++;
+ const type=types[current%types.length];
+ const challenge=document.getElementById("challenge");
+
+ document.getElementById("feedback").textContent="";
+
+ if(type==="tap"){
+  challenge.textContent=current===0?"🐹":"👆";
+  document.getElementById("gameInfo").textContent="Tap the button to score.";
+  controls('<button class="full" onclick="tapGame()">TAP!</button>');
+ }
+
+ if(type==="math"){
+  let a=Math.floor(Math.random()*20)+1;
+  let b=Math.floor(Math.random()*20)+1;
+  answer=a+b;
+  challenge.textContent=a+" + "+b+" = ?";
+  answerInput();
+ }
+
+ if(type==="guess"){
+  answer=Math.floor(Math.random()*10)+1;
+  challenge.textContent="Guess a number between 1 and 10";
+  answerInput();
+ }
+
+ if(type==="word"){
+  const words=["APPLE","TIGER","HOUSE","GREEN","BRAIN","MUSIC"];
+  answer=words[Math.floor(Math.random()*words.length)];
+  challenge.textContent="Unscramble: "+answer.split("").sort(()=>Math.random()-.5).join(" ");
+  answerInput("text");
+ }
+
+ if(type==="memory"){
+  answer=String(Math.floor(Math.random()*900)+100);
+  challenge.textContent=answer;
+  controls('<button onclick="hideMemory()">I REMEMBER</button>');
+ }
+
+ if(type==="color"){
+  const colors=["RED","BLUE","GREEN","YELLOW"];
+  answer=colors[Math.floor(Math.random()*colors.length)];
+  challenge.textContent="Choose: "+answer;
+  controls(colors.map(c=>'<button onclick="colorAnswer(\''+c+'\')">'+c+'</button>').join(" "));
+ }
+
+ if(type==="quiz"){
+  const questions=[
+   ["How many days are in a week?","7"],
+   ["What is 5 + 5?","10"],
+   ["Which animal says meow?","CAT"],
+   ["How many months are in a year?","12"]
+  ];
+  const q=questions[Math.floor(Math.random()*questions.length)];
+  answer=q[1];
+  challenge.textContent=q[0];
+  answerInput("text");
+ }
+}
+
+function controls(html){
  document.getElementById("gameControls").innerHTML=html;
 }
-function newChallenge(){
- if(activeGame<0)return;
- let types=["tap","math","guess","word","color","reaction"];
- mode=types[activeGame%types.length];
- let c=document.getElementById("challenge");
- document.getElementById("feedback").textContent="";
- if(mode==="tap"){
-  c.textContent="Tap the button 10 times!";
-  control('<button class="full" onclick="tapRound()">TAP ME!</button><p id="roundCount">0 / 10</p>');
-  window.roundTaps=0;
- }
- if(mode==="math"){
-  let a=2+Math.floor(Math.random()*20),b=2+Math.floor(Math.random()*20);
-  answer=String(a+b);
-  c.textContent="What is "+a+" + "+b+"?";
-  control('<input id="gameAnswer" type="number" placeholder="Your answer"><button class="full" onclick="checkAnswer()">SUBMIT</button>');
- }
- if(mode==="guess"){
-  answer=String(1+Math.floor(Math.random()*10));
-  c.textContent="Guess the number (1–10)";
-  control('<input id="gameAnswer" type="number" placeholder="1 to 10"><button class="full" onclick="checkAnswer()">GUESS</button>');
- }
- if(mode==="word"){
-  let words=["APPLE","ORANGE","TIGER","PLANET","GARDEN","SCHOOL"];
-  answer=words[Math.floor(Math.random()*words.length)];
-  c.textContent="Type this word: "+answer;
-  control('<input id="gameAnswer" placeholder="Type the word"><button class="full" onclick="checkAnswer()">SUBMIT</button>');
- }
- if(mode==="color"){
-  let colors=["RED","BLUE","GREEN","YELLOW"];
-  answer=colors[Math.floor(Math.random()*colors.length)];
-  c.textContent="Choose the color: "+answer;
-  control(colors.map(x=>'<button style="margin:4px" onclick="colorAnswer(\\''+x+'\\')">'+x+'</button>').join(""));
- }
- if(mode==="reaction"){
-  c.textContent="Press START, then press GO when it appears.";
-  control('<button class="full" onclick="reactionStart()">START</button>');
- }
+
+function answerInput(type="number"){
+ controls('<input id="answerInput" type="'+type+'" placeholder="Your answer"><button class="full" onclick="checkAnswer()">CHECK ANSWER</button>');
 }
-function reward(n){
- score+=n;data.points+=n;
- document.getElementById("currentScore").textContent=score;
- document.getElementById("feedback").textContent="Correct! +"+n+" virtual points";
- data.scores[activeGame]=Math.max(data.scores[activeGame]||0,score);
- save();renderGames();
+
+function tapGame(){
+ if(current===null)return;
+ addScore(1);
+ document.getElementById("feedback").textContent="Great! +1 point";
 }
-function tapRound(){
- window.roundTaps++;
- document.getElementById("roundCount").textContent=window.roundTaps+" / 10";
- if(window.roundTaps>=10)reward(10);
-}
+
 function checkAnswer(){
- let v=document.getElementById("gameAnswer").value.trim().toUpperCase();
- if(v===answer){reward(5);newChallenge();}
- else document.getElementById("feedback").textContent="Try again!";
-}
-function colorAnswer(v){
- if(v===answer){reward(5);newChallenge();}
- else document.getElementById("feedback").textContent="Try again!";
-}
-let reactionTimer=null,reactionReady=false,reactionStartTime=0;
-function reactionStart(){
- clearTimeout(reactionTimer);reactionReady=false;
- document.getElementById("challenge").textContent="Wait for GO...";
- control('<button class="full" onclick="reactionClick()">WAIT...</button>');
- reactionTimer=setTimeout(()=>{
-  reactionReady=true;reactionStartTime=Date.now();
-  document.getElementById("challenge").textContent="GO!";
-  document.querySelector("#gameControls button").textContent="CLICK NOW!";
- },1500+Math.random()*2500);
-}
-function reactionClick(){
- if(!reactionReady){
-  document.getElementById("feedback").textContent="Too early! Try again.";
-  clearTimeout(reactionTimer);return;
+ if(locked)return;
+ const input=document.getElementById("answerInput");
+ if(!input||!input.value.trim())return;
+
+ locked=true;
+ const value=input.value.trim().toUpperCase();
+
+ if(value===String(answer).toUpperCase()){
+  addScore(3);
+  document.getElementById("feedback").textContent="Correct! +3 points";
+ }else{
+  document.getElementById("feedback").textContent="Not correct. Answer: "+answer;
  }
- let ms=Date.now()-reactionStartTime;
- reactionReady=false;
- document.getElementById("feedback").textContent="Your reaction time: "+ms+" ms";
- reward(5);
 }
+
+function hideMemory(){
+ document.getElementById("challenge").textContent="What number did you see?";
+ answerInput();
+}
+
+function colorAnswer(color){
+ if(locked)return;
+ locked=true;
+ if(color===answer){
+  addScore(2);
+  document.getElementById("feedback").textContent="Correct! +2";
+ }else{
+  document.getElementById("feedback").textContent="Try again next round.";
+ }
+}
+
+/* HAMSTER */
 function tapHamster(){
- data.taps++;
- data.points++;
- document.getElementById("tapAnimal").style.transform=data.taps%2?"scale(1.12)":"scale(1)";
- save();
+ totals.taps++;
+ totals.points++;
+ if(!records[0])records[0]={best:0,plays:0};
+ records[0].best=Math.max(records[0].best,totals.taps);
+ saveData();
+
+ document.getElementById("tapCount").textContent=totals.taps;
+ document.getElementById("tapScore").textContent=totals.taps;
+ updateStats();
 }
-let spinning=false;
+
+/* VIRTUAL SPIN */
 function spin(){
  if(spinning)return;
  spinning=true;
- let wheel=document.getElementById("spinWheel");
- wheel.style.transform="rotate(1080deg)";
+ const wheel=document.getElementById("spinWheel");
+ const msg=document.getElementById("spinMessage");
+ wheel.style.transform="rotate(720deg)";
+ msg.textContent="Spinning...";
+
  setTimeout(()=>{
-  let prizes=[1,2,3,4,5];
-  let p=prizes[Math.floor(Math.random()*prizes.length)];
-  data.points+=p;
-  document.getElementById("spinMessage").textContent="You received "+p+" virtual points!";
+  const prizes=[1,2,3,4,5];
+  const prize=prizes[Math.floor(Math.random()*prizes.length)];
+  totals.points+=prize;
+  saveData();
+  msg.textContent="You earned "+prize+" virtual points!";
   wheel.style.transform="rotate(0deg)";
-  save();spinning=false;
- },2000);
+  spinning=false;
+  updateStats();
+ },1200);
 }
-function saveProfile(){
- let name=document.getElementById("username").value.trim();
- if(!name){alert("Enter a username");return;}
- localStorage.setItem("bgv_username",name);
- document.getElementById("profileMessage").textContent="Profile name saved: "+name;
+
+/* PROFILE */
+function saveName(){
+ const name=document.getElementById("username").value.trim();
+ if(!name)return;
+ player=name;
+ localStorage.setItem("bgv_name",player);
+ document.getElementById("profileMessage").textContent="Name saved!";
+ updateStats();
 }
+
+/* SETTINGS */
 function saveLanguage(){
- localStorage.setItem("bgv_language",document.getElementById("language").value);
- alert("Language preference saved.");
+ const lang=document.getElementById("language").value;
+ localStorage.setItem("bgv_language",lang);
+ document.getElementById("languageMessage").textContent="Language preference saved.";
 }
-function resetDemo(){
- if(confirm("Reset all local demo data?")){
-  localStorage.removeItem("bgv_v3");
-  localStorage.removeItem("bgv_username");
-  location.reload();
- }
+
+/* STATISTICS */
+function updateStats(){
+ const points=totals.points;
+ document.getElementById("homePoints").textContent=points;
+ document.getElementById("homeTaps").textContent=totals.taps;
+ document.getElementById("homePlayed").textContent=totals.played;
+
+ let best=0;
+ Object.values(records).forEach(r=>best=Math.max(best,r.best||0));
+
+ document.getElementById("homeBest").textContent=best;
+ document.getElementById("profilePoints").textContent=points;
+ document.getElementById("profilePlayed").textContent=totals.played;
+ document.getElementById("walletBalance").textContent=points;
+ document.getElementById("withdrawBalance").textContent=points;
+
+ document.getElementById("showName").textContent=player;
+ document.getElementById("settingsName").textContent=player;
+
+ const history=document.getElementById("records");
+ history.innerHTML="";
+ games.forEach((name,i)=>{
+  if(!records[i])return;
+  const p=document.createElement("p");
+  p.textContent=name+" — Best: "+records[i].best+" — Plays: "+records[i].plays;
+  history.appendChild(p);
+ });
 }
-let savedName=localStorage.getItem("bgv_username");
-if(savedName){
- document.getElementById("username").value=savedName;
- document.getElementById("profileMessage").textContent="Welcome, "+savedName;
+
+/* RESET */
+function resetData(){
+ if(!confirm("Delete all game data saved on this device?"))return;
+ localStorage.removeItem("bgv_records");
+ localStorage.removeItem("bgv_totals");
+ records={};
+ totals={points:0,taps:0,played:0};
+ saveData();
+ renderGames();
+ updateStats();
+ document.getElementById("tapCount").textContent="0";
+ document.getElementById("tapScore").textContent="0";
 }
-let savedLang=localStorage.getItem("bgv_language");
-if(savedLang)document.getElementById("language").value=savedLang;
-renderGames();updateStats();
+
+/* INITIALIZE */
+document.getElementById("username").value=player;
+renderGames();
+updateStats();
+
+if(telegramUser){
+ player=[telegramUser.first_name,telegramUser.last_name].filter(Boolean).join(" ")||player;
+ document.getElementById("showName").textContent=player;
+ document.getElementById("settingsName").textContent=player;
+}
 </script>
+
 </body>
 </html>
