@@ -228,3 +228,82 @@ updateScreen();
 
 </body>
 </html>
+<button onclick="showPage('wallet')">💰 Balance</button>
+<button onclick="showPage('withdrawal')">🏦 Withdrawal</button>
+<button onclick="showPage('settings')">⚙️ Settings</button>
+ 
+<section id="wallet" class="page">
+  <div class="card center">
+    <h2>💰 MY BALANCE</h2>
+    <div class="big" id="walletBalance">0</div>
+    <p>Virtual points — not cash</p>
+    <p>Best game scores: <b id="walletGames">0</b></p>
+  </div>
+
+  <div class="card">
+    <h3>🇪🇹 Payment Methods</h3>
+    <p>🟢 E-Birr — planned integration</p>
+    <p>🟢 Telebirr — planned integration</p>
+    <p>🏦 Awash Bank Ethiopia — planned integration</p>
+    <p class="muted">These methods are not connected yet.</p>
+  </div>
+</section>
+
+<section id="withdrawal" class="page">
+  <div class="card">
+    <h2>🏦 Withdrawal</h2>
+    <p>Current virtual balance:</p>
+    <div class="big" id="withdrawBalance">0</div>
+    <p class="muted">
+      Virtual game points cannot currently be withdrawn
+      or exchanged for money.
+    </p>
+    <button class="playbtn" disabled>
+      WITHDRAWAL NOT AVAILABLE
+    </button>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <div class="card">
+    <h2>⚙️ Settings</h2>
+    <p>Player: <b id="settingsName">Guest Player</b></p>
+    <button class="playbtn" onclick="showPage('profile')">
+      EDIT PROFILE
+    </button>
+    <button class="playbtn" onclick="showPage('wallet')">
+      PAYMENT METHODS
+    </button>
+    <p class="muted">
+      Language and account settings will be expanded later.
+    </p>
+  </div>
+</section>
+
+function updateStats(){
+ let points=0,taps=0,played=0;
+
+ Object.values(data).forEach(d=>{
+   points+=d.best||0;
+   played+=d.plays||0;
+ });
+
+ taps=data[0]?.best||0;
+
+ document.getElementById("homePoints").textContent=points;
+ document.getElementById("homeTaps").textContent=taps;
+ document.getElementById("homePlayed").textContent=played;
+ document.getElementById("profilePoints").textContent=points;
+ document.getElementById("profilePlayed").textContent=played;
+
+ document.getElementById("showName").textContent=player;
+
+ document.getElementById("walletBalance").textContent=points;
+ document.getElementById("withdrawBalance").textContent=points;
+ document.getElementById("walletGames").textContent=played;
+ document.getElementById("settingsName").textContent=player;
+}
+
+
+
+
