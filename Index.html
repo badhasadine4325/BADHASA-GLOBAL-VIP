@@ -657,3 +657,133 @@ if(telegramUser){
 
 </body>
 </html>
+<p>Tap count: <b id="tapCount">0</b></p>
+<p>Tap score: <b id="tapScore">0</b></p>
+<p>Tap count: <b id="tapCount">0</b></p>
+<p>Tap score: <b id="tapScore">0</b></p>
+<p>🏅 Tap badges: <b id="tapBadges">0</b></p>
+<p id="tapMessage" class="notice">Reach 10,000 taps to earn a badge!</p>
+function tapHamster(){
+ totals.taps++;
+ totals.points++;
+
+ let progress=Number(localStorage.getItem("bgv_tap_progress")||"0");
+ let badges=Number(localStorage.getItem("bgv_tap_badges")||"0");
+
+ progress++;
+
+ let message="Keep tapping!";
+
+ if(progress>=10000){
+  progress=0;
+  badges++;
+  message="🏆 Congratulations! You earned a Tap Badge!";
+ }
+
+ localStorage.setItem("bgv_tap_progress",progress);
+ localStorage.setItem("bgv_tap_badges",badges);
+
+ if(!records[0])records[0]={best:0,plays:0};
+ records[0].best=Math.max(records[0].best,totals.taps);
+
+ saveData();
+
+ document.getElementById("tapCount").textContent=progress;
+ document.getElementById("tapScore").textContent=totals.taps;
+ document.getElementById("tapBadges").textContent=badges;
+ document.getElementById("tapMessage").textContent=message;
+
+ updateStats();
+ renderGames();
+}
+let wheelRotation=0;
+
+function todayKey(){
+ const d=new Date();
+ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
+function updateSpinAvailability(){
+ const used=localStorage.getItem("bgv_spin_date")===todayKey();
+
+ const buttons=[
+  document.getElementById("spinButton"),
+  document.getElementById("gameSpinButton")
+ ];
+
+ buttons.forEach(b=>{
+  if(b){
+   b.disabled=used||spinning;
+   b.textContent=used?"DAILY BONUS COLLECTED":"SPIN";
+  }
+ });
+
+ if(used){
+  document.getElementById("spinMessage").textContent=
+   "You already collected today's 10 virtual points. Come back tomorrow!";
+ }
+}
+
+function spin(){
+ if(spinning)return;
+
+ if(localStorage.getItem("bgv_spin_date")===todayKey()){
+  document.getElementById("spinMessage").textContent=
+   "Today's bonus has already been collected. Come back tomorrow!";
+  return;
+ }
+
+ spinning=true;
+ updateSpinAvailability();
+
+ const wheel=document.getElementById("spinWheel");
+ const msg=document.getElementById("spinMessage");
+
+ wheelRotation+=1800+Math.floor(Math.random()*360);
+ wheel.style.transform="rotate("+wheelRotation+"deg)";
+ msg.textContent="Spinning...";
+
+ if(current===1){
+  document.getElementById("challenge").textContent="🎡 Spinning...";
+ }
+
+ setTimeout(()=>{
+  const prize=10;
+
+  localStorage.setItem("bgv_spin_date",todayKey());
+
+  if(current===1){
+   addScore(prize);
+   document.getElementById("feedback").textContent=
+    "Congratulations! +10 virtual points!";
+  }else{
+   totals.points+=prize;
+   saveData();
+   updateStats();
+  }
+
+  msg.textContent="🏆 You earned 10 virtual points! Come back tomorrow.";
+
+  if(current===1){
+   document.getElementById("challenge").textContent="🎡";
+  }
+
+  spinning=false;
+  updateSpinAvailability();
+
+ },1800);
+}
+<button class="full" onclick="spin()">SPIN</button>
+<button class="full" id="spinButton" onclick="spin()">SPIN</button>
+controls('<button class="full" onclick="spin()">SPIN THE WHEEL</button>');
+controls('<button class="full" id="gameSpinButton" onclick="spin()">SPIN THE WHEEL</button>');
+document.getElementById("tapCount").textContent=
+ localStorage.getItem("bgv_tap_progress")||"0";
+
+document.getElementById("tapBadges").textContent=
+ localStorage.getItem("bgv_tap_badges")||"0";
+
+updateSpinAvailability();
+localStorage.removeItem("bgv_tap_progress");
+localStorage.removeItem("bgv_tap_badges");
+localStorage.removeItem("bgv_spin_date");
